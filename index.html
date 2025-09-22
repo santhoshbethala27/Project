@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>All-Sector EduTech Dashboard — Mohan</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous"/>
+  <style>
+    :root{
+      --bg:#071027; --card:#0b1220; --muted:#98a1b3; --accent:#06b6d4; --accent-2:#7c3aed; --glass:rgba(255,255,255,0.03); --radius:12px; color-scheme: dark;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;background:linear-gradient(180deg,var(--bg),#04101b);color:#e6eef8}
+    .wrap{display:grid;grid-template-columns:260px 1fr;gap:20px;min-height:100vh;padding:20px}
+    .sidebar{background:linear-gradient(180deg,var(--card), rgba(8,12,20,0.7));padding:18px;border-radius:14px;height:calc(100vh - 40px);position:sticky;top:20px;overflow:auto}
+    .logo{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+    .mark{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800}
+    .nav{display:flex;flex-direction:column;gap:8px}
+    .nav a{display:flex;gap:10px;align-items:center;padding:9px;border-radius:10px;color:var(--muted);text-decoration:none}
+    .nav a.active,.nav a:hover{background:var(--glass);color:#fff}
+    .section-title{font-size:12px;color:var(--muted);margin-top:16px;margin-bottom:8px}
+
+    main{display:flex;flex-direction:column;gap:16px}
+    header{display:flex;justify-content:space-between;align-items:center}
+    .search{display:flex;align-items:center;gap:10px;background:var(--card);padding:10px;border-radius:12px;min-width:300px}
+    .search input{background:transparent;border:0;outline:none;color:inherit}
+    .user{display:flex;gap:12px;align-items:center}
+    .avatar{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#0ea5a4,#7c3aed);display:flex;align-items:center;justify-content:center}
+
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .span-4{grid-column:span 4}
+    .span-8{grid-column:span 8}
+    .span-12{grid-column:span 12}
+
+    .pill{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-size:13px}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:8px 12px;border-radius:10px;border:0;color:#fff;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04)}
+    table{width:100%;border-collapse:collapse}
+    thead th{color:var(--muted);font-size:13px;padding:10px 8px;text-align:left}
+    tbody td{padding:10px 8px;border-top:1px solid rgba(255,255,255,0.03)}
+
+    .sector-chip{padding:8px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+    .sector-chip.active{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#021; font-weight:700}
+
+    @media (max-width:980px){.wrap{grid-template-columns:1fr;padding:12px}.sidebar{position:relative;height:auto}.grid{grid-template-columns:repeat(6,1fr)}.span-4{grid-column:span 3}.span-8{grid-column:span 6}}
+    @media (max-width:560px){.grid{grid-template-columns:repeat(1,1fr)}.span-4,.span-8{grid-column:span 1}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <aside class="sidebar">
+      <div class="logo"><div class="mark">AS</div><div><div style="font-weight:700">All-Sector EduTech</div><div class="muted" style="font-size:12px">Learn skills for any industry</div></div></div>
+      <div class="nav">
+        <a href="#" class="active"><i class="fa-solid fa-house"></i> Dashboard</a>
+        <a href="#courses"><i class="fa-solid fa-book-open"></i> Courses</a>
+        <a href="#tracks"><i class="fa-solid fa-layer-group"></i> Skill Tracks</a>
+        <a href="#routines"><i class="fa-solid fa-calendar-day"></i> Daily Routines</a>
+        <a href="#talent"><i class="fa-solid fa-user-gear"></i> Talent Hub</a>
+        <a href="#analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+      </div>
+
+      <div class="section-title">Sectors</div>
+      <div id="sectors" style="display:flex;flex-wrap:wrap;gap:8px">
+        <!-- populated by JS -->
+      </div>
+
+      <div class="section-title">Quick actions</div>
+      <div style="display:flex;gap:8px"><button class="btn" id="btnNewCourse">New course</button><button class="btn ghost" id="btnImport">Import CSV</button></div>
+      <div class="section-title">Plan</div>
+      <div class="pill">Enterprise • renew: 2026-06-01</div>
+    </aside>
+
+    <main>
+      <header>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="search card"><i class="fa-solid fa-magnifying-glass muted"></i><input id="search" placeholder="Search courses, skills, mentors..." /></div>
+          <div style="display:flex;gap:8px;align-items:center"><div class="pill small">All sectors</div><div class="pill small" id="filterLevel">All levels</div></div>
+        </div>
+        <div class="user"><div style="text-align:right"><div style="font-weight:700">Mohan Vasupalli</div><div class="muted small">Founder</div></div><div class="avatar">M</div></div>
+      </header>
+
+      <section class="grid">
+        <div class="card span-12" style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:800">Welcome — build learning pathways across every industry</div><div class="muted">Offer practical routines, micro-credentials and mentor sessions for hotel management, fashion, acting, tech and more.</div></div>
+          <div style="display:flex;gap:12px;align-items:center"><div class="muted small">Users: <strong id="kpiUsers">2,420</strong></div><div class="muted small">Courses: <strong id="kpiCourses">86</strong></div><button class="btn" id="openOnboard">Get started</button></div>
+        </div>
+
+        <!-- Left: sectors & popular tracks -->
+        <div class="card span-4">
+          <div style="font-weight:700">Popular sectors</div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+            <div class="muted small">Tap a sector to filter courses</div>
+            <div id="popularList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between"><div style="font-weight:700">Skill tracks</div><div class="muted small">Bootcamps & Certificates</div></div>
+            <div id="tracksList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+          </div>
+        </div>
+
+        <!-- Center: course cards -->
+        <div class="card span-8">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div style="font-weight:700">Courses</div>
+            <div class="muted small">Showing <span id="showCount">0</span></div>
+          </div>
+
+          <div id="coursesGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px"></div>
+
+        </div>
+
+        <!-- Right: routines & mentor booking -->
+        <div class="card span-4">
+          <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">Daily Routines</div><div class="muted small">Personalize</div></div>
+          <div id="routineList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
+          <button class="btn" style="margin-top:10px" id="btnNewRoutine">Add routine</button>
+
+          <div style="margin-top:14px"><div style="font-weight:700">Mentor marketplace</div><div class="muted small">Book 1:1 sessions</div>
+            <div id="mentorList" style="margin-top:8px;display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+
+        <!-- Analytics -->
+        <div class="card span-8">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-weight:700">Engagement</div><div class="muted small">Last 30 days</div></div>
+          <canvas id="engChart" height="120"></canvas>
+        </div>
+
+        <div class="card span-4">
+          <div style="font-weight:700">Top performing courses</div>
+          <div id="topCourses" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card span-12">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-weight:700">Talent hub (recent)</div><div class="muted small">Apply & showcase</div></div>
+          <div style="overflow:auto"><table><thead><tr><th>Name</th><th>Sector</th><th>Skill</th><th>Last active</th><th>Actions</th></tr></thead><tbody id="talentTbody"></tbody></table></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ========== Data (sample) ==========
+    const sectors = ['Hotel Management','Fashion Design','Acting','Software','Digital Marketing','Culinary','Photography','Healthcare'];
+
+    const courses = [
+      {id:1,title:'Front Office Operations',sector:'Hotel Management',level:'Beginner',duration:'4 weeks',enrolled:320,ratings:4.6},
+      {id:2,title:'Advanced Pastry & Baking',sector:'Culinary',level:'Intermediate',duration:'6 weeks',enrolled:180,ratings:4.8},
+      {id:3,title:'Fashion Illustration',sector:'Fashion Design',level:'Beginner',duration:'3 weeks',enrolled:210,ratings:4.5},
+      {id:4,title:'Acting for Camera',sector:'Acting',level:'Intermediate',duration:'8 weeks',enrolled:145,ratings:4.7},
+      {id:5,title:'Full-Stack Web Dev',sector:'Software',level:'Advanced',duration:'12 weeks',enrolled:840,ratings:4.9},
+      {id:6,title:'Social Media Growth',sector:'Digital Marketing',level:'Beginner',duration:'4 weeks',enrolled:560,ratings:4.4},
+      {id:7,title:'Stage Makeup & Styling',sector:'Fashion Design',level:'Intermediate',duration:'5 weeks',enrolled:95,ratings:4.3},
+      {id:8,title:'Food Safety & Hygiene',sector:'Hotel Management',level:'Beginner',duration:'2 weeks',enrolled:410,ratings:4.2}
+    ];
+
+    const tracks = [
+      {id:'T1',title:'Hospitality Pro Track',sector:'Hotel Management',modules:8,duration:'3 months'},
+      {id:'T2',title:'Fashion Portfolio Builder',sector:'Fashion Design',modules:6,duration:'2 months'},
+      {id:'T3',title:'Actor Reel Accelerator',sector:'Acting',modules:5,duration:'6 weeks'},
+      {id:'T4',title:'Digital Skills Bootcamp',sector:'Software',modules:10,duration:'4 months'}
+    ];
+
+    const routines = [
+      {id:'r1',title:'Morning Practice — Acting',sector:'Acting',time:'07:00 AM',duration:'45m'},
+      {id:'r2',title:'Design Sketch Hour',sector:'Fashion Design',time:'05:00 PM',duration:'60m'},
+      {id:'r3',title:'Kitchen Prep & Knife Skills',sector:'Culinary',time:'10:00 AM',duration:'90m'}
+    ];
+
+    const mentors = [
+      {name:'Anita Kapoor',sector:'Fashion Design',rate:'₹1200/hr'},
+      {name:'Ramesh Iyer',sector:'Hotel Management',rate:'₹800/hr'},
+      {name:'Sofia Mehra',sector:'Acting',rate:'₹1500/hr'}
+    ];
+
+    const talent = [
+      {name:'Simran K',sector:'Acting',skill:'Scene Study',last:'2025-09-21'},
+      {name:'Dev P',sector:'Fashion Design',skill:'Pattern Making',last:'2025-09-20'},
+      {name:'Kriti S',sector:'Culinary',skill:'Bread Baking',last:'2025-09-19'}
+    ];
+
+    // ========== UI population ==========
+    const sectorsEl = document.getElementById('sectors');
+    sectors.forEach(s=>{
+      const b = document.createElement('div'); b.className='sector-chip'; b.innerText=s; b.onclick=()=>toggleSectorFilter(s,b);
+      sectorsEl.appendChild(b);
+    });
+
+    const popularList = document.getElementById('popularList');
+    ['Software','Hotel Management','Fashion Design','Acting'].forEach(s=>{
+      const d = document.createElement('div'); d.style.display='flex'; d.style.justifyContent='space-between'; d.style.alignItems='center';
+      d.innerHTML = <div><div style=\"font-weight:700\">${s}</div><div class=\"muted small\">Top programs</div></div><button class=\"btn ghost\">View</button>;
+      popularList.appendChild(d);
+    });
+
+    const tracksList = document.getElementById('tracksList');
+    tracks.forEach(t=>{ const el=document.createElement('div'); el.style.display='flex';el.style.justifyContent='space-between';el.style.alignItems='center'; el.innerHTML=<div><div style=\"font-weight:700\">${t.title}</div><div class=\"muted small\">${t.sector} • ${t.duration}</div></div><button class=\"btn ghost\">Enroll</button>; tracksList.appendChild(el); });
+
+    // Courses grid
+    const coursesGrid = document.getElementById('coursesGrid');
+    function renderCourses(list){
+      coursesGrid.innerHTML=''; document.getElementById('showCount').innerText=list.length;
+      list.forEach(c=>{
+        const card = document.createElement('div'); card.style.padding='12px'; card.style.borderRadius='10px'; card.style.background='linear-gradient(180deg,rgba(255,255,255,0.01),transparent)';
+        card.innerHTML = <div style=\"display:flex;justify-content:space-between;align-items:center\"><div><div style=\"font-weight:700\">${c.title}</div><div class=\"muted small\">${c.sector} • ${c.level} • ${c.duration}</div></div><div style=\"text-align:right\"><div style=\"font-weight:800\">${c.enrolled}</div><div class=\"muted small\">students</div></div></div><div style=\"display:flex;justify-content:space-between;align-items:center;margin-top:10px\"><div><button class=\"btn\" onclick=\"enroll(${c.id})\">Enroll</button> <button class=\"btn ghost\" onclick=\"preview(${c.id})\">Preview</button></div><div style=\"font-weight:700\">⭐ ${c.ratings}</div></div>;
+        coursesGrid.appendChild(card);
+      });
+    }
+    renderCourses(courses);
+
+    // Routines
+    const routineList = document.getElementById('routineList');
+    function renderRoutines(){ routineList.innerHTML=''; routines.forEach(r=>{ const d=document.createElement('div'); d.style.display='flex';d.style.justifyContent='space-between';d.style.alignItems='center'; d.innerHTML=<div><div style=\"font-weight:700\">${r.title}</div><div class=\"muted small\">${r.sector} • ${r.time} • ${r.duration}</div></div><div><button class=\"btn ghost\" onclick=\"runRoutine('${r.id}')\">Start</button></div>; routineList.appendChild(d); }); }
+    renderRoutines();
+
+    // Mentors
+    const mentorList = document.getElementById('mentorList'); mentors.forEach(m=>{ const el=document.createElement('div'); el.style.display='flex';el.style.justifyContent='space-between';el.style.alignItems='center'; el.innerHTML=<div><div style=\"font-weight:700\">${m.name}</div><div class=\"muted small\">${m.sector}</div></div><div><div class=\"muted small\">${m.rate}</div><button class=\"btn\" style=\"margin-left:8px\" onclick=\"bookMentor('${m.name}')\">Book</button></div>; mentorList.appendChild(el); });
+
+    // Talent table
+    const talentTbody = document.getElementById('talentTbody'); function renderTalent(){ talentTbody.innerHTML=''; talent.forEach(t=>{ const tr=document.createElement('tr'); tr.innerHTML=<td style=\"font-weight:700\">${t.name}</td><td>${t.sector}</td><td>${t.skill}</td><td>${t.last}</td><td><button class=\"btn ghost\" onclick=\"viewProfile('${t.name}')\">View</button></td>; talentTbody.appendChild(tr); }); } renderTalent();
+
+    // Top courses
+    const topCourses = document.getElementById('topCourses'); function renderTop(){ topCourses.innerHTML=''; const sorted=[...courses].sort((a,b)=>b.enrolled-a.enrolled).slice(0,4); sorted.forEach(c=>{ const d=document.createElement('div'); d.style.display='flex'; d.style.justifyContent='space-between'; d.style.alignItems='center'; d.innerHTML=<div><div style=\"font-weight:700\">${c.title}</div><div class=\"muted small\">${c.sector}</div></div><div class=\"muted small\">${c.enrolled} enroll</div>; topCourses.appendChild(d); }); } renderTop();
+
+    // ========== Interactions ==========
+    let activeSector = null;
+    function toggleSectorFilter(s,el){
+      // toggle
+      const chips = document.querySelectorAll('.sector-chip'); chips.forEach(c=>c.classList.remove('active'));
+      if(activeSector === s){ activeSector=null; renderCourses(courses); } else { activeSector=s; el.classList.add('active'); renderCourses(courses.filter(c=>c.sector===s)); }
+    }
+
+    document.getElementById('search').addEventListener('input', e=>{ const q=e.target.value.toLowerCase().trim(); if(!q){ renderCourses(activeSector?courses.filter(c=>c.sector===activeSector):courses); return; } const filtered=courses.filter(c=>c.title.toLowerCase().includes(q)||c.sector.toLowerCase().includes(q)); renderCourses(filtered); });
+
+    window.enroll = function(id){ const c=courses.find(x=>x.id===id); if(c){ c.enrolled+=1; alert('You enrolled a user in "'+c.title+'"'); renderCourses(activeSector?courses.filter(x=>x.sector===activeSector):courses); renderTop(); document.getElementById('kpiUsers').innerText = parseInt(document.getElementById('kpiUsers').innerText)+1; } }
+    window.preview = function(id){ const c=courses.find(x=>x.id===id); alert('Preview: '+c.title+' — '+c.sector+' • '+c.level+' • '+c.duration); }
+    window.runRoutine = function(id){ alert('Starting routine '+id+' — open timer (not implemented)'); }
+    window.bookMentor = function(name){ alert('Booking request sent to '+name); }
+    window.viewProfile = function(name){ alert('Open profile: '+name); }
+
+    document.getElementById('btnNewRoutine').addEventListener('click', ()=>{
+      const title=prompt('Routine title (e.g., "Sketch Hour")'); if(!title) return; const sector=prompt('Sector (e.g., Fashion Design)')||'General'; const time=prompt('Time (e.g., 06:00 PM)')||'07:00 AM'; const duration=prompt('Duration (e.g., 45m)')||'30m'; const id='r'+(Date.now()%10000); routines.push({id,title,sector,time,duration}); renderRoutines();
+    });
+
+    document.getElementById('btnNewCourse').addEventListener('click', ()=>{
+      const title=prompt('Course title'); if(!title) return; const sector=prompt('Sector')||'General'; const level=prompt('Level (Beginner/Intermediate/Advanced)')||'Beginner'; const duration=prompt('Duration')||'4 weeks'; const id=courses.length+1; courses.push({id,title,sector,level,duration,enrolled:0,ratings:4.0}); renderCourses(courses); document.getElementById('kpiCourses').innerText = courses.length; alert('Course created: '+title);
+    });
+
+    // Simulated onboarding
+    document.getElementById('openOnboard').addEventListener('click', ()=>{ alert('Onboarding: create sectors, upload course videos, set mentor rates, and design micro-credentials.'); });
+
+    // ========== Charts (Chart.js) ==========
+    const engCtx = document.getElementById('engChart');
+    const engChart = new Chart(engCtx,{ type:'bar', data:{ labels:['Week 1','Week 2','Week 3','Week 4'], datasets:[{label:'Active learners',data:[420,560,720,980],borderWidth:0}] }, options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}} });
+
+    // ========== Utilities ==========
+    // Export sample platform data as CSV
+    document.getElementById('btnImport').addEventListener('click', ()=>{ if(confirm('Download sample courses CSV?')){ const rows=[['id','title','sector','level','duration','enrolled','ratings']].concat(courses.map(c=>[c.id,c.title,c.sector,c.level,c.duration,c.enrolled,c.ratings])); const csv=rows.map(r=>r.map(v=>"${String(v).replace(/"/g,'""')}").join(',')).join('\n'); const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='courses_sample.csv'; a.click(); } });
+
+    // small helpers to show counts
+    document.getElementById('kpiCourses').innerText = courses.length; document.getElementById('kpiUsers').innerText = 2420; document.getElementById('showCount').innerText = courses.length;
+
+    // quick tour
+    setTimeout(()=>{ if(!localStorage.getItem('seenAS')){ if(confirm('Welcome to your All-Sector EduTech dashboard. Quick tour?')){ alert('Tip: Use Sectors to filter. Add routines and mentors. Click "New course" to create course.'); } localStorage.setItem('seenAS','1'); } },800);
+  </script>
+</body>
+</html>
